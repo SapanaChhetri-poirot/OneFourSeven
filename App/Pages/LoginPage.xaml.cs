@@ -31,13 +31,13 @@ public partial class LoginPage : BasePage
                 Style = (Style)Application.Current!.Resources["Card"],
                 Content = new HorizontalStackLayout { Spacing = 14, Children = { new Image { Source = icon, WidthRequest = 24, HeightRequest = 24 }, new Label { Text = text, VerticalOptions = LayoutOptions.Center } } },
             });
-        Welcome.IsVisible = Hall.IsNew;
-        Login.IsVisible = !Hall.IsNew;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        Welcome.IsVisible = Hall.IsNew && !started;
+        Login.IsVisible = !Welcome.IsVisible;
         Business.Text = Hall.BusinessName;
         var staff = Hall.Staff();
         who = staff.Find(s => s.Id == who?.Id) ?? staff[0];
@@ -46,7 +46,9 @@ public partial class LoginPage : BasePage
         Message.Text = Hall.IsNew ? "Step 1 of 2: choose a 4-number PIN for Owner 1. You can change the name later." : "Enter your PIN";
     }
 
-    void OnGetStarted(object? sender, EventArgs e) => (Welcome.IsVisible, Login.IsVisible) = (false, true);
+    bool started;
+    void OnGetStarted(object? sender, EventArgs e) => (started, Welcome.IsVisible, Login.IsVisible) = (true, false, true);
+    async void OnCopy(object? sender, EventArgs e) => await Open(new SyncPage());
 
     void ShowPeople(List<Staff> staff)
     {

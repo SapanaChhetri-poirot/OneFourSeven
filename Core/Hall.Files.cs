@@ -59,6 +59,13 @@ public partial class Hall
     public void Restore(string file)
     {
         RequireAdmin();
+        Replace(file);
+    }
+
+    // Everything comes from the file, but this device stays itself.
+    void Replace(string file)
+    {
+        var (device, letter) = (DeviceId, Letter);
         try
         {
             using var c = new SQLiteConnection(file, SQLiteOpenFlags.ReadOnly);
@@ -68,7 +75,9 @@ public partial class Hall
         Backup(path + ".before-restore");
         db.Dispose();
         try { File.Copy(file, path, true); }
-        finally { db = Open(); Me = null; }
+        finally { db = Open(); Me = null; Generation++; }
+        Put("me", device);
+        Put("letter", letter);
     }
 
     /// <summary>Removes trial records before real use. Boards, items, staff and settings stay.</summary>
@@ -80,7 +89,9 @@ public partial class Hall
         {
             foreach (var t in new[] { typeof(Bill), typeof(BillLine), typeof(Payment), typeof(Customer), typeof(StockMove), typeof(Expense), typeof(DayClose), typeof(DayCount), typeof(ChangeLog) })
                 db.DeleteAll(db.GetMapping(t));
+            db.Execute("DELETE FROM Setting WHERE Key IN ('hall', 'letter', 'synced') OR Key LIKE 'device:%'"); // or a sync would bring them back
             Log("All records cleared");
         });
+        Generation++;
     }
 }

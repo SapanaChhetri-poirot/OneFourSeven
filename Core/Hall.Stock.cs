@@ -58,6 +58,6 @@ public partial class Hall
         Log($"Stock count: {row.Item.Name} was {row.Stock}, counted {counted}");
     });
 
-    void Move(string itemId, int qty, string reason, int cost) =>
-        Save(new StockMove { ItemId = itemId, Qty = qty, Reason = reason, Cost = cost, At = Now, By = Me!.Name });
+    void Move(string itemId, int qty, string reason, int cost, string? id = null) =>
+        Save(new StockMove { Id = id ?? Guid.NewGuid().ToString("N"), ItemId = itemId, Qty = qty, Reason = reason, Cost = cost, At = Now, By = Me!.Name });
 }

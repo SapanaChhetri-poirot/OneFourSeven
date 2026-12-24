@@ -4,7 +4,11 @@ namespace SnookerHouse.WinUI;
 
 public partial class App : MauiWinUIApplication
 {
-    public App() => InitializeComponent();
+    public App()
+    {
+        InitializeComponent();
+        UnhandledException += (_, e) => SnookerHouse.App.Errors.Add($"Crash, {SnookerHouse.App.About}", e.Exception);
+    }
 
     protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
 

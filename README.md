@@ -24,6 +24,7 @@ One Four Seven replaces the notebook at the counter. It counts frames, adds up d
 - **Stock:** items count down as they are sold, and low ones stand out.
 - **Close the day:** compare the money you counted with what should be there.
 - **Reports:** sales graphs, best sellers, busy hours and profit.
+- **More than one device:** phones, tablets and PCs on the same Wi-Fi can sync, and any of them can start, change or pay a bill.
 - **Staff:** everyone has a PIN. Owners see reports and settings, and important changes are logged.
 
 The full list and the rules are in [docs/FEATURES.md](docs/FEATURES.md).
@@ -69,15 +70,23 @@ The app isn't signed by a known publisher, so Windows may show a blue warning. C
 
 The staff names and stock items that come with the app are examples.
 
-**Use one device as the counter.** Each device keeps its own records, and they don't sync yet.
+## Use it on more than one device
+
+Every device has its own full copy, so a phone keeps working when the power is out and the PC is off. Nothing syncs until someone taps **Sync**.
+
+1. Connect both devices to the same Wi-Fi. A phone's hotspot works too, and no internet is needed.
+2. On the device with your records, log in as an owner and open **More → Sync with another device**. On a new device, tap **Copy from another device** on the first screen.
+3. Tap the other device's name, check that both show the same 6-number code, and accept on both.
+4. After that, tap **Sync** on the Boards screen. Someone on the other device taps **Allow**, and both stay up to date while the app is open on both.
+
+Windows may ask to let the app through its firewall. Allow it on private networks. Every device needs the same version of the app. [What happens when two devices change the same thing](docs/FEATURES.md#more-than-one-device).
 
 ## Your data
 
-Everything stays on your device. There is no account, no server and no tracking. **More → Save a backup** makes one file with all your records. It isn't encrypted, so look after it like the account book.
+Everything stays on your own devices. There is no account, no server and no tracking. Syncing goes straight from one device to the other, encrypted. **More → Save a backup** makes one file with all your records. It isn't encrypted, so look after it like the account book.
 
 ## Not there yet
 
-- Sync between devices
 - Printed or shared receipts
 
 ---

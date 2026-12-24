@@ -8,6 +8,8 @@ What the app does, screen by screen, and the rules behind it. For how it is buil
 flowchart LR
     Login[Log in with PIN] --> Boards
     Login -->|First time| Setup[Set up your hall] --> Boards
+    Login -->|New device| Sync[Sync with another device]
+    More --> Sync
     Login --> Bills
     Login --> Customers
     Login --> Stock
@@ -26,6 +28,8 @@ Every screen opened from a tab fills the window and has a **Back** button. The f
 ## First time
 
 A new device opens on a welcome page. The first owner chooses a PIN, then enters the business name, how many snooker, pool and carom boards there are, and the rate per frame for each game. The app makes the boards and names them Snooker 1, Snooker 2 and so on. This screen returns only if every board is removed.
+
+If another device already has your records, tap **Copy from another device** on the welcome page instead.
 
 ## A game, from start to payment
 
@@ -129,6 +133,46 @@ flowchart TD
 - Udharo paid back counts as money received that day.
 - The last 30 day-close backups are kept on the device.
 
+## More than one device
+
+Every device keeps a full copy of the records and can do everything alone. If the power goes, phones carry on, and the PC catches up when it is back. Nothing syncs by itself.
+
+```mermaid
+flowchart TD
+    A[Open Sync on both devices] --> B[Tap the other device's name]
+    B --> C{Has it joined before?}
+    C -->|No| D[Choose which device has the right records]
+    D --> E[Compare the 6-number code, owners accept on both]
+    E --> F[The other device gets a full copy]
+    C -->|Yes| G[Someone logged in there taps Allow]
+    G --> H[Both sides are combined]
+    F --> I[Connected: changes show on both within seconds]
+    H --> I
+    I -->|Stop, or the app closes| J[Each works alone until the next Sync]
+```
+
+- **Joining** needs an owner logged in on the device that already has records, and the Sync screen open on both. Being on the Wi-Fi isn't enough.
+- **Syncing again** needs one tap on Sync and one on Allow, by anyone who is logged in.
+- Boards shows who this device is connected to, or when it last synced.
+- If the Wi-Fi drops or a phone sleeps, the device that asked keeps trying for a few minutes. After that, tap Sync again.
+- If a device isn't in the list, type the address shown at the bottom of its Sync screen.
+- Without a router, one phone can turn on its hotspot and the other can join it.
+- What was on a device is saved before a sync changes it.
+
+| What happened on two devices | Result |
+|---|---|
+| Both added frames or items to a bill | Everything is added together |
+| Both took payment for a bill | The latest one counts. The other is voided, and you are told. |
+| Something was added after the bill was paid | The bill stays paid and shows how much is still unpaid |
+| One cancelled a bill and the other took payment | It counts as paid, and you are told |
+| Both started the same board | Both bills are kept, and you are told |
+| Both changed the same rate, item, customer or person | The newest change is kept |
+| One closed the day | Its bills are final. Payments it didn't know about go into the next close. |
+
+- **Close the day on one device**, after syncing. The app reminds you when it isn't connected.
+- Bill numbers from an added device have its letter, such as `261224-B001`.
+- Clearing trial records affects only that device. It then has to join again.
+
 ## Reports (admins)
 
 - Today, 7 days, 30 days or any dates. A day runs from 4 am to 4 am, so a bill paid after midnight counts for the evening before.
@@ -157,6 +201,8 @@ flowchart TD
 | Cancel or open again a bill with something on it | | ✓ |
 | Make a customer a regular | | ✓ |
 | Change items, boards, rates and staff | | ✓ |
+| Sync with a device that has joined before | ✓ | ✓ |
+| Let a new device join | | ✓ |
 | Reports, change log, export, backup, restore | | ✓ |
 
 The app starts with three owners and one staff member. Admins can add, rename or remove people. After 5 wrong PINs, that person must wait 30 seconds.
@@ -165,7 +211,8 @@ The app starts with three owners and one staff member. Admins can add, rename or
 
 - **Export everything for Excel** makes a zip of 9 CSV files that Excel opens.
 - **Save a backup** makes one file with everything in it. Keep a copy on another device. It isn't encrypted, so treat it like the account book.
-- **Restore a backup** replaces everything in the app, then asks for a PIN from the backup.
+- **Restore a backup** replaces everything in the app, then asks for a PIN from the backup. Syncing afterwards brings back newer changes from the other devices.
+- **Error log** is for the developer and is hidden. Tap the version at the bottom of More 5 times to show it until the app closes. It has technical details, not customers, money or PINs.
 
 ## What you decided
 
@@ -177,7 +224,8 @@ The app starts with three owners and one staff member. Admins can add, rename or
 | Udharo | Regular customers only |
 | Discounts | Anyone can give them |
 | People | 3 admins and 1–2 staff, can be changed |
-| Devices | Phone, tablet and PC |
+| Devices | Phone, tablet and PC, all able to change and pay any bill |
+| Sync | Only when someone taps Sync, on the same network, without internet |
 | Language | English |
 | Name and logo | One Four Seven, a red ball with 147 |
 
@@ -185,6 +233,6 @@ The app starts with three owners and one staff member. Admins can add, rename or
 
 | Feature | Note |
 |---|---|
-| Internet sync | Planned for later. **Until then each device has its own records, so use one device as the counter.** |
+| Sync over the internet | Only devices on the same network can sync |
 | Receipts | Planned for later |
 | Import from Excel, PDF reports | Not planned yet |

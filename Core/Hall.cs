@@ -31,7 +31,7 @@ public sealed partial class Hall : IDisposable
     public string BusinessName
     {
         get => db.Find<Setting>("name")?.Value ?? "One Four Seven";
-        set { RequireAdmin(); db.InsertOrReplace(new Setting { Key = "name", Value = Need(value, "a business name") }); }
+        set { RequireAdmin(); Put("name", Need(value, "a business name")); }
     }
 
     SQLiteConnection Open()
@@ -78,11 +78,11 @@ public sealed partial class Hall : IDisposable
         if (!CryptographicOperations.FixedTimeEquals(Convert.FromHexString(s.PinHash), Hash(pin, s.Salt)))
         {
             if (++s.WrongPins >= 5) (s.WrongPins, s.LockedUntil) = (0, Now.AddSeconds(30));
-            Save(s);
+            db.Update(s); // not Save: logging in must not look like a newer version to other devices
             throw new HallException("Wrong PIN.");
         }
         s.WrongPins = 0;
-        Save(s);
+        db.Update(s);
         Me = s;
     }
 
@@ -175,7 +175,9 @@ public sealed partial class Hall : IDisposable
 
     // ---- Helpers ----
 
-    void Save(Record r) { r.UpdatedAt = Now; db.InsertOrReplace(r); }
+    // Always later than before, even if the last change came from a device whose clock is a little ahead.
+    void Save(Record r) { r.UpdatedAt = Later(r.UpdatedAt); db.InsertOrReplace(r); }
+    DateTime Later(DateTime old) => Now > old ? Now : old.AddTicks(1);
     Staff RequireLogin() => Me ?? throw new HallException("Please log in.");
     void RequireAdmin() { if (!RequireLogin().IsAdmin) throw new HallException("Only an admin can do this."); }
     static string Need(string text, string what) => text.Trim() is { Length: > 0 } t ? t : throw new HallException($"Please enter {what}.");

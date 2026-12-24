@@ -15,6 +15,9 @@ public abstract class BasePage : ContentPage
 
     protected virtual void Refresh() { }
 
+    /// <summary>Shows changes that came from another device.</summary>
+    public void Reload() { if (Hall.Me != null) Refresh(); }
+
     /// <summary>Opens a page as its own full screen: no tabs, and a big Back button on top.</summary>
     protected Task Open(BasePage page)
     {

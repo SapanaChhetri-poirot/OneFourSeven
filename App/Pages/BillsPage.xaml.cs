@@ -51,8 +51,8 @@ public partial class BillsPage : BasePage
         var cancelled = b.Bill.Status == BillStatus.Cancelled;
         var paid = string.Join(" + ", b.Payments.Select(p => p.Method));
         return new($"{b.Bill.Number} · {b.Bill.Place}{(b.Customer == null ? "" : $" · {b.Customer.Name}")}",
-            $"{Time(b.Bill.ClosedAt)} · {(cancelled ? "Cancelled" : paid)}{(b.Bill.Discount > 0 ? $" · discount {Rs(b.Bill.Discount)}" : "")}",
-            Rs(b.Total), b.Bill.Id, App.Colour(cancelled ? "Muted" : "Text"));
+            $"{Time(b.Bill.ClosedAt)} · {(cancelled ? "Cancelled" : paid)}{(b.Bill.Discount > 0 ? $" · discount {Rs(b.Bill.Discount)}" : "")}{(b.Unpaid > 0 ? $" · {Rs(b.Unpaid)} not paid" : "")}",
+            Rs(b.Total), b.Bill.Id, App.Colour(cancelled ? "Muted" : b.Unpaid > 0 ? "Amber" : "Text"));
     }
 
     void OnSearch(object? sender, TextChangedEventArgs e) => Refresh();

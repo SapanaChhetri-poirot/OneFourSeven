@@ -28,14 +28,25 @@ public partial class FloorPage : BasePage
         SizeChanged += (_, _) => { if (Width > 0) Columns.Span = Math.Max(2, (int)(Width / 230)); };
     }
 
-    protected override void OnAppearing() { base.OnAppearing(); timer.Start(); }
-    protected override void OnDisappearing() { timer.Stop(); base.OnDisappearing(); }
+    protected override void OnAppearing() { base.OnAppearing(); timer.Start(); Sync.Changed += ShowSync; }
+    protected override void OnDisappearing() { timer.Stop(); Sync.Changed -= ShowSync; base.OnDisappearing(); }
+
+    void ShowSync()
+    {
+        SyncRow.IsVisible = Hall.LastSync != null;
+        SyncStatus.Text = Sync.Status;
+        SyncStatus.TextColor = App.Colour(Sync.Connected.Count > 0 ? "Mint" : "Muted");
+    }
+
+    async void OnSync(object? sender, EventArgs e) => await Open(new SyncPage());
 
     protected override void Refresh()
     {
         var tiles = Hall.Floor();
+        ShowSync();
+        var boards = tiles.Where(t => t.Board != null).GroupBy(t => t.Board!.Id).ToList(); // a board can have two bills after a sync
         Business.Text = Hall.BusinessName;
-        Status.Text = $"{tiles.Count(t => t.Board != null && t.Bill != null)} of {tiles.Count(t => t.Board != null)} playing · {Hall.Me!.Name}";
+        Status.Text = $"{boards.Count(b => b.Any(t => t.Bill != null))} of {boards.Count} playing · {Hall.Me!.Name}";
         Boards.ItemsSource = tiles.Select(t => new FloorTile(
             t.Board?.Id, t.Bill?.Id, t.Board == null ? "Counter sale" : string.IsNullOrEmpty(t.Board.Nickname) ? t.Board.Name : t.Board.Nickname,
             t.Board == null ? t.Bill!.Number : $"{(string.IsNullOrEmpty(t.Board.Nickname) ? t.Board.Game : t.Board.Name)} · {Rs(t.Board.Rate)}",

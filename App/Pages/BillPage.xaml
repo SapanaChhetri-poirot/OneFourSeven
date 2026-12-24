@@ -38,6 +38,7 @@
                         <Label Text="On this bill" Style="{StaticResource Head}" />
                         <VerticalStackLayout x:Name="Lines" Spacing="6" />
                         <Label x:Name="Paid" />
+                        <Label x:Name="Unpaid" IsVisible="False" TextColor="{StaticResource Amber}" />
                     </VerticalStackLayout>
                 </Border>
             </Grid>

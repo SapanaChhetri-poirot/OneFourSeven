@@ -14,8 +14,8 @@
     <ApplicationTitle>One Four Seven</ApplicationTitle>
     <!-- Never change: this ID is where the saved records live. -->
     <ApplicationId>com.snookerhouse.counter</ApplicationId>
-    <ApplicationDisplayVersion>1.3</ApplicationDisplayVersion>
-    <ApplicationVersion>4</ApplicationVersion>
+    <ApplicationDisplayVersion>1.4</ApplicationDisplayVersion>
+    <ApplicationVersion>5</ApplicationVersion>
     <WindowsPackageType>None</WindowsPackageType>
     <!-- English only, so leave out the other languages' files. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

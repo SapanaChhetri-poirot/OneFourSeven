@@ -5,7 +5,7 @@ namespace SnookerHouse.Pages;
 public partial class PayPage : BasePage
 {
     readonly string id;
-    readonly BillView bill;
+    BillView bill;
     readonly Dictionary<Method, Entry> parts = [];
     readonly Dictionary<Method, Button> buttons = [];
 
@@ -21,6 +21,16 @@ public partial class PayPage : BasePage
             Methods.Add(buttons[m] = b);
         }
         AddPart(Method.Cash); // most people pay cash
+    }
+
+    // Another device may have added a frame.
+    protected override void Refresh()
+    {
+        var old = bill.Subtotal;
+        bill = Hall.Bill(id);
+        if (bill.Subtotal == old) return;
+        if (parts.Count == 1) parts.Values.First().Text = $"{ToPay}";
+        Update();
     }
 
     int ToPay => bill.Subtotal - Number(Discount.Text);

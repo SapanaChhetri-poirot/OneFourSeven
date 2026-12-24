@@ -16,6 +16,7 @@ public class MorePage : BasePage
         list.Clear();
         Head("Every day");
         Add("Close the day", () => Open(new DayPage()));
+        Add("Sync with another device", () => Open(new SyncPage()));
         if (Hall.IsAdmin)
         {
             Add("Reports", () => Open(new ReportsPage()));
@@ -30,7 +31,24 @@ public class MorePage : BasePage
         }
         Head("Account");
         Add($"Log out {Hall.Me!.Name}", LogOut);
-        Head($"Version {AppInfo.VersionString}");
+        if (showErrors) Add("Error log", () => Open(new ErrorPage()));
+        var version = new Button { Text = $"Version {AppInfo.VersionString}", BackgroundColor = Colors.Transparent, TextColor = App.Colour("Muted"), FontSize = 14, FontAttributes = FontAttributes.None };
+        version.Clicked += (_, _) => OnVersion();
+        list.Add(version);
+    }
+
+    // Hidden, because only a developer needs it: 5 taps on the version show it until the app closes.
+    static bool showErrors;
+    int taps;
+    DateTime lastTap;
+
+    void OnVersion()
+    {
+        taps = DateTime.UtcNow - lastTap < TimeSpan.FromSeconds(2) ? taps + 1 : 1;
+        lastTap = DateTime.UtcNow;
+        if (taps < 5 || showErrors) return;
+        showErrors = true;
+        Refresh();
     }
 
     void Head(string text) => list.Add(new Label { Text = text, Style = (Style)Application.Current!.Resources["Small"], Margin = new Thickness(4, 10, 0, 0) });
@@ -58,7 +76,7 @@ public class MorePage : BasePage
 
     async Task Clear()
     {
-        var typed = await DisplayPromptAsync("Clear trial records", "This removes all bills, payments, customers, expenses and stock counts. Boards, items and staff stay. Type CLEAR to go on.", "Clear", "Back");
+        var typed = await DisplayPromptAsync("Clear trial records", $"This removes all bills, payments, customers, expenses and stock counts. Boards, items and staff stay.{(Hall.LastSync == null ? "" : " Only this device is cleared, and it stops syncing until it joins again.")} Type CLEAR to go on.", "Clear", "Back");
         if (typed == "CLEAR") Try(Hall.ClearRecords);
     }
 

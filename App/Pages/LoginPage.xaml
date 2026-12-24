@@ -13,6 +13,7 @@
             <VerticalStackLayout x:Name="Points" Spacing="10" />
             <Button Text="Get started" Style="{StaticResource Primary}" Clicked="OnGetStarted" />
             <Label Text="Two short steps: your PIN, then your boards." Style="{StaticResource Small}" HorizontalTextAlignment="Center" />
+            <Button Text="Copy from another device" Clicked="OnCopy" />
         </VerticalStackLayout>
     </ScrollView>
     <ScrollView x:Name="Login">

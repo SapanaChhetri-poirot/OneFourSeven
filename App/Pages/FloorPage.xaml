@@ -3,7 +3,7 @@
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
             xmlns:p="clr-namespace:SnookerHouse.Pages"
             x:Class="SnookerHouse.Pages.FloorPage" Shell.NavBarIsVisible="False">
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource Bar}">
             <Image Source="logo.png" HeightRequest="40" />
             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
@@ -12,7 +12,12 @@
             </VerticalStackLayout>
             <Button Grid.Column="2" Text="Counter sale" Clicked="OnCounterSale" />
         </Grid>
-        <CollectionView x:Name="Boards" Grid.Row="1" Margin="10">
+        <!-- Only on a device that syncs -->
+        <Grid x:Name="SyncRow" Grid.Row="1" IsVisible="False" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="16,8">
+            <Label x:Name="SyncStatus" FontSize="14" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+            <Button Grid.Column="1" Text="Sync" Clicked="OnSync" />
+        </Grid>
+        <CollectionView x:Name="Boards" Grid.Row="2" Margin="10">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout x:Name="Columns" Orientation="Vertical" Span="2" HorizontalItemSpacing="10" VerticalItemSpacing="10" />
             </CollectionView.ItemsLayout>

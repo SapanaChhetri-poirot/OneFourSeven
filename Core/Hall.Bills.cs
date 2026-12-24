@@ -7,11 +7,13 @@ public record BillView(Bill Bill, List<BillLine> Lines, List<Payment> Payments, 
     public int Subtotal => Lines.Sum(l => l.Amount);
     public int Total => Subtotal - Bill.Discount;
     public int Frames => Lines.Where(l => l.IsFrame).Sum(l => l.Qty);
+    /// <summary>Not zero if another device changed the bill after it was paid.</summary>
+    public int Unpaid => Bill.Status == BillStatus.Paid ? Total - Payments.Sum(p => p.Amount) : 0;
 }
 
 public partial class Hall
 {
-    /// <summary>Every board, then any open counter sales.</summary>
+    /// <summary>Every board, then counter sales and any second bill on a board that two devices both started.</summary>
     public List<Tile> Floor()
     {
         var open = db.Table<Bill>().Where(b => b.Status == BillStatus.Open).ToList();
@@ -21,18 +23,27 @@ public partial class Hall
             var v = Bill(bill.Id);
             return new(board, bill, v.Total, v.Frames, v.Lines.Where(l => !l.IsFrame).Sum(l => l.Qty), v.Customer?.Name ?? "");
         }
-        return [.. Boards().Select(b => Make(b, open.Find(o => o.BoardId == b.Id))),
-                .. open.Where(o => o.BoardId == null).OrderBy(o => o.OpenedAt).Select(o => Make(null, o))];
+        open = open.OrderBy(o => o.OpenedAt).ToList();
+        var tiles = Boards().Select(b => Make(b, open.Find(o => o.BoardId == b.Id))).ToList();
+        var shown = tiles.Select(t => t.Bill?.Id).ToHashSet();
+        return [.. tiles, .. open.Where(o => !shown.Contains(o.Id)).Select(o => Make(o.BoardId == null ? null : db.Find<Board>(o.BoardId), o))];
     }
 
     public BillView Bill(string id)
     {
         var bill = db.Get<Bill>(id);
         return new(bill,
-            db.Table<BillLine>().Where(l => l.BillId == id).ToList().OrderByDescending(l => l.IsFrame).ThenBy(l => l.Name).ToList(),
+            Lines(id).Where(l => l.Qty > 0).OrderByDescending(l => l.IsFrame).ThenBy(l => l.Name).ToList(),
             db.Table<Payment>().Where(p => p.BillId == id && !p.Void).ToList(),
             bill.CustomerId == null ? null : db.Find<Customer>(bill.CustomerId));
     }
+
+    // One line per thing sold, whichever devices added it.
+    List<BillLine> Lines(string billId) => db.Table<BillLine>().Where(l => l.BillId == billId).OrderBy(l => l.Id).ToList()
+        .GroupBy(l => (l.BoardId, l.ItemId, l.Price)).Select(g => Copy(g.First(), g.Sum(l => l.Qty))).ToList();
+
+    static BillLine Copy(BillLine l, int qty) =>
+        new() { BillId = l.BillId, BoardId = l.BoardId, ItemId = l.ItemId, Name = l.Name, Price = l.Price, Cost = l.Cost, Qty = qty };
 
     /// <summary>Newest finished bills. Searches the number, board and customer.</summary>
     public List<BillView> Bills(string search = "", int take = 100) =>
@@ -53,7 +64,7 @@ public partial class Hall
         var day = Now.ToLocalTime().ToString("yyMMdd");
         var bill = new Bill
         {
-            Number = $"{day}-{db.Table<Bill>().Count(b => b.Number.StartsWith(day)) + 1:000}",
+            Number = NextNumber($"{day}-{Letter}"),
             BoardId = boardId, Place = board?.Title ?? "Counter", Players = board == null ? 0 : players, OpenedAt = Now, OpenedBy = me.Name,
         };
         db.RunInTransaction(() =>
@@ -63,6 +74,10 @@ public partial class Hall
         });
         return bill.Id;
     }
+
+    // Each synced device has its own letter, so two devices don't use the same number.
+    string NextNumber(string start) =>
+        $"{start}{db.Table<Bill>().Where(b => b.Number.StartsWith(start)).ToList().Count(b => b.Number.Length > start.Length && char.IsDigit(b.Number[start.Length])) + 1:000}";
 
     public void SetPlayers(string billId, int players) => Edit(billId, b => b.Players = Math.Clamp(players, 1, 20));
     public void SetCustomer(string billId, string? customerId) => Edit(billId, b => b.CustomerId = customerId);
@@ -100,15 +115,18 @@ public partial class Hall
     }
 
     void Add(string billId, Func<BillLine, bool> same, BillLine fresh) =>
-        ChangeLine(db.Table<BillLine>().Where(l => l.BillId == billId).ToList().Find(l => same(l)) ?? fresh, 1);
+        ChangeLine(Lines(billId).Find(l => same(l)) ?? fresh, 1);
 
     /// <summary>Adds to or takes from a line. Taking something off is logged.</summary>
     public void ChangeLine(BillLine line, int by) => db.RunInTransaction(() =>
     {
         var bill = OpenBill(line.BillId);
         if (line.Qty + by < 0) return;
-        line.Qty += by;
-        if (line.Qty == 0) db.Delete(line); else Save(line);
+        var mine = db.Table<BillLine>().Where(l => l.BillId == line.BillId && l.DeviceId == DeviceId).ToList()
+            .Find(l => (l.BoardId, l.ItemId, l.Price) == (line.BoardId, line.ItemId, line.Price)) ?? Copy(line, 0);
+        mine.DeviceId = DeviceId;
+        mine.Qty += by;
+        Save(mine);
         if (line.ItemId != null) Move(line.ItemId, -by, $"Bill {bill.Number}", line.Cost);
         if (by < 0) Log($"Bill {bill.Number}: took off {-by} x {line.Name}");
     });
@@ -127,10 +145,11 @@ public partial class Hall
         if (payments.Any(p => p.Method == Method.Udharo) && v.Customer?.IsRegular != true)
             throw new HallException("Udharo is only for regular customers. Choose one on the bill first.");
 
+        var key = Guid.NewGuid().ToString("N");
         foreach (var p in payments)
-            Save(new Payment { BillId = billId, CustomerId = p.Method == Method.Udharo ? v.Customer!.Id : null, Method = p.Method, Amount = p.Amount, At = Now, By = me.Name });
+            Save(new Payment { PayKey = key, BillId = billId, CustomerId = p.Method == Method.Udharo ? v.Customer!.Id : null, Method = p.Method, Amount = p.Amount, At = Now, By = me.Name });
         var b = v.Bill;
-        (b.Status, b.ClosedAt, b.ClosedBy, b.Discount, b.DiscountReason) = (BillStatus.Paid, Now, me.Name, discount, reason.Trim());
+        (b.Status, b.ClosedAt, b.ClosedBy, b.Discount, b.DiscountReason, b.PayKey) = (BillStatus.Paid, Now, me.Name, discount, reason.Trim(), key);
         Save(b);
         if (discount > 0) Log($"Bill {b.Number}: discount Rs {discount}{(b.DiscountReason == "" ? "" : $" ({b.DiscountReason})")}");
     });
@@ -143,7 +162,9 @@ public partial class Hall
         else { RequireLogin(); reason = "nothing on it"; }
         if (v.Bill.Status == BillStatus.Cancelled) throw new HallException("This bill is already cancelled.");
         VoidPayments(v);
-        foreach (var l in v.Lines.Where(l => l.ItemId != null)) Move(l.ItemId!, l.Qty, $"Bill {v.Bill.Number} cancelled", l.Cost);
+        // A fixed id, so the stock comes back once even if two devices cancel the same bill.
+        foreach (var l in v.Lines.Where(l => l.ItemId != null)) Move(l.ItemId!, l.Qty, $"Bill {v.Bill.Number} cancelled", l.Cost, $"cancel-{billId}-{l.ItemId}-{l.Price}");
+        if (v.Bill.Status == BillStatus.Paid) v.Bill.Round++; // so it beats the paid copy on other devices
         (v.Bill.Status, v.Bill.ClosedAt, v.Bill.ClosedBy) = (BillStatus.Cancelled, Now, Me!.Name);
         Save(v.Bill);
         Log($"Bill {v.Bill.Number} cancelled, Rs {v.Total}: {reason}");
@@ -161,6 +182,7 @@ public partial class Hall
         VoidPayments(v);
         Log($"Bill {b.Number} opened again, was Rs {v.Total}: {reason}");
         (b.Status, b.ClosedAt, b.ClosedBy, b.Discount, b.DiscountReason) = (BillStatus.Open, null, "", 0, "");
+        b.Round++;
         Save(b);
     });
 

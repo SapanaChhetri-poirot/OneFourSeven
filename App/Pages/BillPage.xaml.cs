@@ -30,6 +30,9 @@ public partial class BillPage : BasePage
         CustomerButton.IsEnabled = PlayersRow.IsVisible = ItemsPanel.IsVisible = IsOpen;
         CustomerButton.Text = bill.Customer == null ? (IsOpen ? "Add customer" : "No customer") : bill.Customer.Name + (bill.Customer.IsRegular ? " · regular" : "");
         Paid.Text = b.Status == BillStatus.Cancelled ? "Cancelled" : string.Join("\n", bill.Payments.Select(p => $"{p.Method}: {Rs(p.Amount)}").Prepend(b.Discount > 0 ? $"Discount: {Rs(b.Discount)} {b.DiscountReason}" : "").Where(s => s != ""));
+        // Something was added on another device after it was paid here.
+        Unpaid.IsVisible = bill.Unpaid != 0;
+        Unpaid.Text = bill.Unpaid > 0 ? $"{Rs(bill.Unpaid)} not paid yet. It was added on another device after the payment." : $"{Rs(-bill.Unpaid)} too much was paid. Something was taken off on another device.";
         Total.Text = Rs(bill.Total);
         MainButton.Text = IsOpen ? "Pay" : "Open again";
         MainButton.IsVisible = IsOpen || (Hall.IsAdmin && b.Status == BillStatus.Paid && b.DayCloseId == null);

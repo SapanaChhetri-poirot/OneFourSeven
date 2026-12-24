@@ -59,6 +59,12 @@ public partial class DayPage : BasePage
 
     async void OnClose(object? sender, EventArgs e)
     {
+        if (Hall.LastSync != null && Sync.Connected.Count == 0
+            && await DisplayAlertAsync("Sync first?", $"{Sync.Status}. Bills and payments taken on other devices since then aren't counted here.", "Sync first", "Go on without"))
+        {
+            await Open(new SyncPage());
+            return;
+        }
         if (!await DisplayAlertAsync("Close the day?", "Today's bills can't be changed after this.", "Close", "Back")) return;
         var counts = counted.ToDictionary(c => c.Key, c => Number(c.Value.Text));
         if (!Try(() => Hall.CloseDay(Number(StartCash.Text), counts, Note.Text ?? ""))) return;

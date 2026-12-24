@@ -9,7 +9,7 @@ public enum Method { Cash, eSewa, Khalti, Fonepay, Card, Bank, Udharo }
 /// <summary>A rule was broken. The message is shown to the user.</summary>
 public class HallException(string message) : Exception(message);
 
-// Unique ids and UpdatedAt are here so internet sync can be added later.
+// Unique ids and UpdatedAt let devices sync. See Hall.Sync.cs.
 // All times are stored in UTC. All money is whole rupees.
 public abstract class Record
 {
@@ -43,10 +43,14 @@ public class Bill : Record
     public string DiscountReason { get; set; } = "";
     [Indexed] public BillStatus Status { get; set; }
     public string? DayCloseId { get; set; } // set once the day is closed; the bill is then final
+    public int Round { get; set; }          // goes up each time a paid bill is opened again or cancelled
+    public string? PayKey { get; set; }     // which payment counts, if two devices both took one
 }
 
+// Each device keeps its own line for what it added or took off (then below zero). Hall.Bill adds them up.
 public class BillLine : Record
 {
+    public string? DeviceId { get; set; }
     [Indexed] public string BillId { get; set; } = "";
     public string? BoardId { get; set; } // set for frames
     public string? ItemId { get; set; }  // set for things sold
@@ -67,6 +71,7 @@ public class Payment : Record
     public DateTime At { get; set; }
     public string By { get; set; } = "";
     public bool Void { get; set; }
+    public string? PayKey { get; set; }
     [Indexed] public string? DayCloseId { get; set; }
 }
 
@@ -148,4 +153,5 @@ public class Setting
 {
     [PrimaryKey] public string Key { get; set; } = "";
     public string Value { get; set; } = "";
+    public DateTime UpdatedAt { get; set; }
 }

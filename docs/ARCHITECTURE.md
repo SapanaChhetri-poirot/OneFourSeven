@@ -4,7 +4,7 @@ How the app is built and why. For what it does, see [FEATURES.md](FEATURES.md).
 
 ## Overview
 
-A .NET MAUI 10 app for Android and Windows with a SQLite database on the device. There is no server.
+A .NET MAUI 10 app for Android and Windows with a SQLite database on the device. There is no server. Devices on the same network can sync with each other.
 
 ```mermaid
 flowchart TB
@@ -12,6 +12,7 @@ flowchart TB
         Pages[Pages, XAML and code-behind]
         Base[BasePage: refresh, error messages]
         Pages --> Base
+        SyncApp[Sync: asks people, keeps connections]
     end
     subgraph Core["Core: all rules, no screens"]
         Hall[Hall]
@@ -20,8 +21,11 @@ flowchart TB
     end
     Tests[Tests] --> Hall
     Base --> Hall
+    SyncApp --> Link
     Hall --> DB[(SQLite: hall.db)]
     Hall --> Files[Backup file and CSV zip]
+    Link[SyncLink and Nearby] --> Hall
+    Link <--> Other[Another device]
 ```
 
 | Project | Contains | Depends on |
@@ -78,6 +82,12 @@ sequenceDiagram
 | `Core/Hall.Day.cs` | Expenses and closing the day |
 | `Core/Hall.Reports.cs` | Totals, charts, share text |
 | `Core/Hall.Files.cs` | Export, backup, restore, clear |
+| `Core/Hall.Sync.cs` | What to send, and joining two devices' records |
+| `Core/SyncLink.cs` | The encrypted connection and its messages |
+| `Core/Nearby.cs` | Finding devices and taking their calls (UDP and TCP port 14714) |
+| `Core/ErrorLog.cs` | The error log file |
+| `App/Sync.cs` | Starting, answering, keeping and picking up connections |
+| `App/Pages/SyncPage.cs`, `ErrorPage.cs` | The Sync screen and the hidden error log |
 | `App/Pages/SetupPage.cs` | First-time setup |
 | `App/Pages/FormPage.cs` | One form used for every add and edit |
 | `App/Pages/ListPage.cs`, `RowView` | One list and one row design used everywhere |
@@ -155,7 +165,7 @@ erDiagram
 - **Prices are copied** to the bill line, so a new rate never changes an old bill.
 - **Totals aren't stored.** Stock is the sum of `StockMove`, udharo is the sum of `Payment`, and a bill total is the sum of its lines. They can't drift apart.
 - **Payments are voided, not deleted.** A payment without a bill is udharo being paid back.
-- **Lines taken off an open bill are deleted**, and the change log keeps a note.
+- **Lines taken off a bill stay as zero**, so other devices hear about it. The change log keeps a note.
 
 ## Closing the day
 
@@ -166,7 +176,10 @@ erDiagram
 - PINs are stored as salted PBKDF2 hashes (SHA-256, 50,000 rounds). Five wrong tries lock that person for 30 seconds.
 - A 4-number PIN keeps staff logins apart. It is **not** strong protection if someone copies the database file.
 - The database and backups aren't encrypted. Use the device's own screen lock.
-- The Android app asks for no internet permission, and Android's cloud backup is off for it.
+- Sync uses a new P-256 key pair for every connection, HKDF and AES-GCM. The asker sends a fingerprint of its key first, so nobody in between can choose a key that gives the same 6-number code.
+- Someone who has the database or a backup file also has the hall's secret id. They would still need a person on the other device to tap Allow.
+- Android calls the network permission "internet", but the app only talks to other devices nearby. Android's cloud backup is off for it.
+- The network is used only after the Sync screen has been opened or on a device that has synced before.
 - Search and all other database queries use parameters. In the CSV files, typed text that looks like a formula is made harmless.
 
 ## Kept light
@@ -177,28 +190,54 @@ erDiagram
 
 ## Tests
 
-`dotnet test Tests` runs the rules on a real, temporary SQLite file with a clock the test controls. It covers payment, udharo, stock, permissions, PINs, closing the day, reports, export and restore. The screens have no automatic tests.
+`dotnet test Tests` runs the rules on a real, temporary SQLite file with a clock the test controls. It covers payment, udharo, stock, permissions, PINs, closing the day, reports, export, restore and sync. The sync tests use real connections on one computer, and one does 400 random actions on three devices and checks that they end up the same. The screens have no automatic tests.
 
 ## Changing the database later
 
 `Version` in `Hall.cs` is stored in the file as `user_version`. SQLite-net adds new columns by itself when the app opens. For any bigger change, raise `Version` and convert old files in `Hall.Open`. Restore only accepts a backup with the same version, so it would need the same step.
 
-## Adding sync later
+## Sync
+
+Two devices talk straight to each other over the local network. Each keeps a full database.
 
 ```mermaid
-flowchart LR
-    Counter[Counter device] <-->|changed records| Server[(Small server)]
-    Phone[Owner's phone] <-->|changed records| Server
+sequenceDiagram
+    participant A as Asking device
+    participant B as Other device
+    A->>B: UDP: who is there?
+    B-->>A: name and port
+    A->>B: TCP: key fingerprint, then keys both ways
+    Note over A,B: Everything after this is encrypted
+    A->>B: Hello: version, clock, proof of the hall
+    B->>A: Hello
+    alt never joined
+        Note over A,B: Owners compare a 6-number code
+        A->>B: whole database (or the other way round)
+    else same hall
+        B->>B: Allow?
+        A->>B: all records
+        B->>A: all records
+        Note over A,B: Both run Hall.Merge
+    end
+    loop until one stops
+        A->>B: what changed
+        B->>A: what changed
+    end
 ```
 
-Already in place: every record except `Setting` has a unique id and an `UpdatedAt` time, and stock and udharo are sums, so entries from two devices can be combined.
+**Same hall.** Devices of one hall share a secret id. Each proves it has the id with an HMAC over that connection's keys, and the id itself never travels outside the first encrypted copy.
 
-Still to decide or build:
+**Merge** (`Hall.Sync.cs`) gives the same result whichever device goes first:
 
-- a server, logins for devices and encryption on the way
-- marking deleted lines, which are simply removed today
-- bill numbers, which two devices could both use
-- which device wins when both change the same record
+- Most records: the newest `UpdatedAt` wins. `Save` always moves it forward, so a change made after seeing another one wins even if that device's clock is a little behind.
+- Bill lines: each device writes only its own lines, and a bill adds them up. Taking off something another device added makes a line below zero.
+- Bills: a closed day wins, then the higher `Round` (raised when a paid bill is opened again or cancelled), then paid, cancelled, open, then the newest.
+- Payments: the bill's `PayKey` says which payment counts. The rest are voided.
+- It writes only what is different. That stops two connected devices from sending the same change back and forth.
+
+**Staying connected.** Temporary SQLite triggers note which records change. Every second a device sends what changed since the last time. Each message says how many have arrived, so after a lost connection it continues from the last one that did, without a full sync.
+
+**Changing it.** Raise `Hall.SyncVersion` when synced records or messages change. Devices with different numbers refuse to sync and ask for an update.
 
 ## Build it yourself
 
