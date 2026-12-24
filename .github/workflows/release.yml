@@ -1,4 +1,5 @@
 # Push a tag like v1.3 and GitHub tests the app, builds the APK and the Windows zip, and puts both on the Releases page.
+# The signing key is in the repository secrets. Android only installs updates signed with the same key, so keep a backup of it.
 name: Release
 
 on:

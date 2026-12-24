@@ -199,3 +199,22 @@ Still to decide or build:
 - marking deleted lines, which are simply removed today
 - bill numbers, which two devices could both use
 - which device wins when both change the same record
+
+## Build it yourself
+
+You need the .NET 10 SDK (10.0.1xx) with the `maui-android` and `maui-windows` workloads.
+
+```
+dotnet test Tests
+
+cd App
+dotnet run -f net10.0-windows10.0.19041.0
+dotnet build -c Release -f net10.0-android
+```
+
+An APK you build yourself is signed with your own PC's debug key, so it can't update a downloaded one.
+
+## Where the records are
+
+- **Windows:** `%LOCALAPPDATA%\Snooker House\com.snookerhouse.counter\Data\hall.db`. The folder has the app's first name, so updates keep finding older records.
+- **Android:** the app's private storage. Uninstalling the app deletes it.

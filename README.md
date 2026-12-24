@@ -73,50 +73,13 @@ The staff names and stock items that come with the app are examples.
 
 ## Your data
 
-Everything stays on the device. There is no account, no server and no tracking.
-
-| | |
-|---|---|
-| Windows | `%LOCALAPPDATA%\Snooker House\com.snookerhouse.counter\Data\hall.db` |
-| Android | The app's private storage. Uninstalling the app deletes it, so save a backup first. |
-
-The Windows folder has the app's first name, Snooker House. It stays that way so updates keep finding older records.
-
-**More → Save a backup** makes one file with everything in it. It isn't encrypted, so look after it like the account book.
-
-## For developers
-
-Built with .NET MAUI 10 and SQLite. All the business rules are in `Core`, away from the screens, and `Tests` covers them.
-
-| Folder | What's inside |
-|---|---|
-| `Core` | Data, money rules, permissions and reports |
-| `App` | Screens, icons, Android and Windows setup |
-| `Tests` | Tests of the rules |
-| `docs` | [Features](docs/FEATURES.md) and [architecture](docs/ARCHITECTURE.md), with diagrams |
-
-You need the .NET 10 SDK (10.0.1xx) with the `maui-android` and `maui-windows` workloads.
-
-```
-dotnet test Tests
-
-cd App
-dotnet run -f net10.0-windows10.0.19041.0
-dotnet build -c Release -f net10.0-android
-```
-
-### Making a release
-
-Push a version tag. GitHub then runs the tests, builds the APK and the Windows zip, and adds both to the Releases page:
-
-```
-git tag v1.3
-git push origin v1.3
-```
-
-The signing key comes from the repository secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD`. Android only installs an update signed with the same key, so keep a backup of the key file. An APK you build yourself is signed with your own PC's debug key, so it can't update a downloaded one.
+Everything stays on your device. There is no account, no server and no tracking. **More → Save a backup** makes one file with all your records. It isn't encrypted, so look after it like the account book.
 
 ## Not there yet
 
 - Sync between devices
 - Printed or shared receipts
+
+---
+
+Built with .NET MAUI and SQLite. To see how it works or build it yourself, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
