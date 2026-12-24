@@ -179,7 +179,7 @@ The app starts with three owners and one staff member. Admins can add, rename or
 | People | 3 admins and 1–2 staff, can be changed |
 | Devices | Phone, tablet and PC |
 | Language | English |
-| Name and logo | Examples for now |
+| Name and logo | One Four Seven, a red ball with 147 |
 
 ## Not in this version
 
@@ -187,5 +187,4 @@ The app starts with three owners and one staff member. Admins can add, rename or
 |---|---|
 | Internet sync | Planned for later. **Until then each device has its own records, so use one device as the counter.** |
 | Receipts | Planned for later |
-| Real name and logo | The name can be changed in More. The logo needs a new build. |
 | Import from Excel, PDF reports | Not planned yet |

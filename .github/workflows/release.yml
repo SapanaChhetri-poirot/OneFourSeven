@@ -1,0 +1,82 @@
+# Push a tag like v1.3 and GitHub tests the app, builds the APK and the Windows zip, and puts both on the Releases page.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        target: [android, windows]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Version from the tag
+        run: |
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          echo "CODE=$((GITHUB_RUN_NUMBER + 10))" >> "$GITHUB_ENV" # must grow with every release
+
+      - name: Test
+        run: dotnet test Tests
+
+      - name: Android
+        if: matrix.target == 'android'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          dotnet workload install maui-android
+          dotnet publish App -c Release -f net10.0-android -p:Only=net10.0-android \
+            -p:ApplicationDisplayVersion="$VERSION" -p:ApplicationVersion="$CODE" \
+            -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/release.jks" -p:AndroidSigningKeyAlias=onefourseven \
+            -p:AndroidSigningStorePass=env:KEYSTORE_PASSWORD -p:AndroidSigningKeyPass=env:KEYSTORE_PASSWORD
+          mkdir out
+          cp App/bin/Release/net10.0-android/com.snookerhouse.counter-Signed.apk out/One-Four-Seven.apk
+
+      - name: Windows
+        if: matrix.target == 'windows'
+        run: |
+          dotnet workload install maui-windows
+          dotnet publish App -c Release -f net10.0-windows10.0.19041.0 -p:Only=net10.0-windows10.0.19041.0 \
+            -r win-x64 --self-contained -p:WindowsAppSDKSelfContained=true -p:DebugType=none \
+            -p:ApplicationDisplayVersion="$VERSION" -p:ApplicationVersion="$CODE" -o "One Four Seven"
+          mkdir out
+          7z a -bso0 out/One-Four-Seven-Windows.zip "One Four Seven"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: One-Four-Seven*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
