@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<p:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:p="clr-namespace:SnookerHouse.Pages"
+            x:Class="SnookerHouse.Pages.BillPage">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <!-- Side by side on a tablet or PC, one below the other on a phone -->
+            <Grid x:Name="Panels" Padding="12" RowSpacing="12" ColumnSpacing="12">
+                <Border x:Name="GamePanel" Style="{StaticResource Card}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="12">
+                        <Label x:Name="Times" Style="{StaticResource Small}" />
+                        <VerticalStackLayout x:Name="BoardOnly" Spacing="12">
+                            <!-- The same green table as on the Boards screen -->
+                            <Border x:Name="Table" StrokeThickness="6" Stroke="#5A3A1E" BackgroundColor="#1F6F46" StrokeShape="RoundRectangle 10" HeightRequest="110">
+                                <Label x:Name="Clock" Style="{StaticResource Big}" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Button x:Name="FrameButton" Text="+ Frame" Style="{StaticResource Primary}" Clicked="OnFrame" />
+                            <Grid x:Name="PlayersRow" ColumnDefinitions="*,48,44,48">
+                                <Label Text="Players" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="−" Padding="0" Clicked="OnFewerPlayers" SemanticProperties.Description="Fewer players" />
+                                <Label x:Name="Players" Grid.Column="2" Style="{StaticResource Head}" HorizontalOptions="Center" VerticalOptions="Center" />
+                                <Button Grid.Column="3" Text="+" Padding="0" Clicked="OnMorePlayers" SemanticProperties.Description="More players" />
+                            </Grid>
+                        </VerticalStackLayout>
+                        <Button x:Name="CustomerButton" Clicked="OnCustomer" />
+                        <Button x:Name="MoveButton" Text="Move to another board" Clicked="OnMove" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border x:Name="ItemsPanel" Style="{StaticResource Card}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Add order" Style="{StaticResource Head}" />
+                        <FlexLayout x:Name="Items" Wrap="Wrap" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border x:Name="LinesPanel" Style="{StaticResource Card}" VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="On this bill" Style="{StaticResource Head}" />
+                        <VerticalStackLayout x:Name="Lines" Spacing="6" />
+                        <Label x:Name="Paid" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </ScrollView>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Padding="16,10" BackgroundColor="{StaticResource Bar}">
+            <Label x:Name="Total" Style="{StaticResource Big}" VerticalOptions="Center" />
+            <Button x:Name="CancelButton" Grid.Column="1" Text="Cancel bill" Clicked="OnCancel" />
+            <Button x:Name="MainButton" Grid.Column="2" Style="{StaticResource Primary}" Padding="28,8" Clicked="OnMain" />
+        </Grid>
+    </Grid>
+</p:BasePage>

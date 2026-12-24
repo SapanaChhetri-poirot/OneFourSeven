@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:p="clr-namespace:SnookerHouse.Pages"
+       x:Class="SnookerHouse.AppShell"
+       FlyoutBehavior="Disabled"
+       Shell.BackgroundColor="{StaticResource Bar}"
+       Shell.ForegroundColor="{StaticResource Text}"
+       Shell.TitleColor="{StaticResource Text}"
+       Shell.TabBarBackgroundColor="{StaticResource Bar}"
+       Shell.TabBarForegroundColor="{StaticResource Mint}"
+       Shell.TabBarTitleColor="{StaticResource Mint}"
+       Shell.TabBarUnselectedColor="{StaticResource Muted}">
+    <ShellContent Route="login" ContentTemplate="{DataTemplate p:LoginPage}" Shell.NavBarIsVisible="False" />
+    <TabBar Route="main">
+        <ShellContent Title="Boards" Icon="tab_floor.png" Route="floor" ContentTemplate="{DataTemplate p:FloorPage}" />
+        <ShellContent Title="Bills" Icon="tab_bills.png" ContentTemplate="{DataTemplate p:BillsPage}" />
+        <ShellContent Title="Customers" Icon="tab_people.png" ContentTemplate="{DataTemplate p:CustomersPage}" />
+        <ShellContent Title="Stock" Icon="tab_stock.png" ContentTemplate="{DataTemplate p:StockPage}" />
+        <ShellContent Title="More" Icon="tab_more.png" ContentTemplate="{DataTemplate p:MorePage}" />
+    </TabBar>
+</Shell>

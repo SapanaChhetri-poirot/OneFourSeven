@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<p:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:p="clr-namespace:SnookerHouse.Pages"
+            x:Class="SnookerHouse.Pages.LoginPage">
+    <Grid>
+    <!-- Only on a new device -->
+    <ScrollView x:Name="Welcome" IsVisible="False">
+        <VerticalStackLayout Padding="24" Spacing="20" MaximumWidthRequest="460" VerticalOptions="Center">
+            <Image Source="logo.png" HeightRequest="128" />
+            <Label Text="One Four Seven" Style="{StaticResource Big}" HorizontalTextAlignment="Center" />
+            <Label Text="Run your hall from one screen." HorizontalTextAlignment="Center" TextColor="{StaticResource Muted}" />
+            <VerticalStackLayout x:Name="Points" Spacing="10" />
+            <Button Text="Get started" Style="{StaticResource Primary}" Clicked="OnGetStarted" />
+            <Label Text="Two short steps: your PIN, then your boards." Style="{StaticResource Small}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+    <ScrollView x:Name="Login">
+        <VerticalStackLayout Padding="24" Spacing="16" MaximumWidthRequest="420" VerticalOptions="Center">
+            <Image Source="logo.png" HeightRequest="80" />
+            <Label x:Name="Business" Style="{StaticResource Big}" HorizontalTextAlignment="Center" />
+            <FlexLayout x:Name="People" Wrap="Wrap" JustifyContent="Center" />
+            <Label x:Name="Message" HorizontalTextAlignment="Center" />
+            <Label x:Name="Dots" Style="{StaticResource Big}" HorizontalTextAlignment="Center" CharacterSpacing="8" />
+            <Grid x:Name="Keys" ColumnDefinitions="*,*,*" RowDefinitions="64,64,64,64" ColumnSpacing="10" RowSpacing="10" />
+        </VerticalStackLayout>
+    </ScrollView>
+    </Grid>
+</p:BasePage>

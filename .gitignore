@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+
+# Never commit records or signing keys
+*.db
+*.db-*
+*.backup
+*.keystore
+*.jks

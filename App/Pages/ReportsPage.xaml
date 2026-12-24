@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<p:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:p="clr-namespace:SnookerHouse.Pages"
+            x:Class="SnookerHouse.Pages.ReportsPage" Title="Reports">
+    <ScrollView>
+        <VerticalStackLayout Padding="12" Spacing="12">
+            <FlexLayout Wrap="Wrap" AlignItems="Center">
+                <Button FlexLayout.Shrink="0" x:Name="Today" Text="Today" Margin="4" Clicked="OnToday" />
+                <Button FlexLayout.Shrink="0" x:Name="Week" Text="7 days" Margin="4" Clicked="OnWeek" />
+                <Button FlexLayout.Shrink="0" x:Name="Month" Text="30 days" Margin="4" Clicked="OnMonth" />
+                <DatePicker FlexLayout.Shrink="0" x:Name="From" Margin="8,4" TextColor="{StaticResource Text}" DateSelected="OnDate" SemanticProperties.Description="From" />
+                <Label FlexLayout.Shrink="0" Text="to" VerticalOptions="Center" />
+                <DatePicker FlexLayout.Shrink="0" x:Name="To" Margin="8,4" TextColor="{StaticResource Text}" DateSelected="OnDate" SemanticProperties.Description="To" />
+                <Button FlexLayout.Shrink="0" Text="Share summary" Margin="4" Clicked="OnShare" />
+            </FlexLayout>
+            <VerticalStackLayout x:Name="Graph" />
+            <Grid x:Name="Totals" />
+            <Grid x:Name="Charts" />
+        </VerticalStackLayout>
+    </ScrollView>
+</p:BasePage>

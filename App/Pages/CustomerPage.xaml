@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<p:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:p="clr-namespace:SnookerHouse.Pages"
+            x:Class="SnookerHouse.Pages.CustomerPage">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12" MaximumWidthRequest="720">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <!-- Dummy photo, the same for everyone for now -->
+                    <Image Source="person.png" WidthRequest="88" HeightRequest="88" HorizontalOptions="Start" />
+                    <Label x:Name="Kind" Style="{StaticResource Head}" />
+                    <Label x:Name="Facts" />
+                    <Label x:Name="Owes" Style="{StaticResource Big}" />
+                    <Button x:Name="PayBack" Text="Receive udharo" Style="{StaticResource Primary}" Clicked="OnPayBack" />
+                    <Button Text="Edit" Clicked="OnEdit" />
+                </VerticalStackLayout>
+            </Border>
+            <Label Text="Latest bills" Style="{StaticResource Head}" />
+            <VerticalStackLayout x:Name="Bills">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="p:Row">
+                        <p:RowView />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</p:BasePage>

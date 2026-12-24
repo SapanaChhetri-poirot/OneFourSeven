@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<p:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:p="clr-namespace:SnookerHouse.Pages"
+            x:Class="SnookerHouse.Pages.PayPage" Title="Payment">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="14" MaximumWidthRequest="640">
+            <Label x:Name="Total" FontSize="40" FontAttributes="Bold" HorizontalOptions="Center" />
+            <Grid ColumnDefinitions="*,2*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+                <Label Text="Discount (Rs)" Style="{StaticResource Small}" />
+                <Label Grid.Column="1" Text="Reason (optional)" Style="{StaticResource Small}" />
+                <Entry x:Name="Discount" Grid.Row="1" Keyboard="Numeric" TextChanged="OnDiscount" SemanticProperties.Description="Discount in rupees" />
+                <Entry x:Name="Reason" Grid.Row="1" Grid.Column="1" SemanticProperties.Description="Reason for the discount" />
+            </Grid>
+            <Label Text="How did they pay?" Style="{StaticResource Head}" />
+            <Label Text="To mix, lower the amount and tap another." Style="{StaticResource Small}" />
+            <FlexLayout x:Name="Methods" Wrap="Wrap" />
+            <VerticalStackLayout x:Name="Parts" Spacing="8" />
+            <Label x:Name="Left" Style="{StaticResource Head}" />
+            <Button Text="Done" Style="{StaticResource Primary}" Clicked="OnDone" />
+        </VerticalStackLayout>
+    </ScrollView>
+</p:BasePage>

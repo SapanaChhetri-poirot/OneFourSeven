@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<p:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:p="clr-namespace:SnookerHouse.Pages"
+            x:Class="SnookerHouse.Pages.CustomersPage" Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*" Padding="12" RowSpacing="8">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Entry x:Name="Search" Placeholder="Search by name or phone" TextChanged="OnSearch" />
+            <Button Grid.Column="1" Text="Add" Clicked="OnAdd" />
+            <Button x:Name="NoOne" Grid.Column="2" Text="No one" IsVisible="False" Clicked="OnNoOne" />
+        </Grid>
+        <CollectionView x:Name="Rows" Grid.Row="1" SelectionMode="Single" SelectionChanged="OnPicked" EmptyView="No customers yet.">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="p:Row">
+                    <p:RowView />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</p:BasePage>

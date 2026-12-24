@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<p:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+            xmlns:p="clr-namespace:SnookerHouse.Pages"
+            x:Class="SnookerHouse.Pages.BillsPage" Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="12" RowSpacing="8">
+        <!-- Hidden until the eye is tapped, so customers don't see it -->
+        <Border Style="{StaticResource Card}">
+            <Grid ColumnDefinitions="*,56" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                    <Label Text="Today's sales" Style="{StaticResource Small}" />
+                    <Label x:Name="Sales" Style="{StaticResource Big}" />
+                    <Label x:Name="Collected" Style="{StaticResource Small}" />
+                </VerticalStackLayout>
+                <ImageButton x:Name="Eye" Grid.Column="1" BackgroundColor="{StaticResource Raised}" CornerRadius="10" Padding="14" WidthRequest="56" HeightRequest="56" VerticalOptions="Center" Clicked="OnEye" />
+            </Grid>
+        </Border>
+        <Entry Grid.Row="1" x:Name="Search" Placeholder="Search by number, board or customer" TextChanged="OnSearch" />
+        <CollectionView x:Name="Rows" Grid.Row="2" IsGrouped="True" SelectionMode="Single" SelectionChanged="OnPicked" EmptyView="No finished bills yet.">
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="p:BillDay">
+                    <Grid ColumnDefinitions="*,Auto" Padding="4,14,4,4">
+                        <Label Text="{Binding Name}" Style="{StaticResource Head}" />
+                        <Label Grid.Column="1" Text="{Binding Count, StringFormat='Bills: {0}'}" Style="{StaticResource Small}" VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="p:Row">
+                    <p:RowView />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</p:BasePage>
